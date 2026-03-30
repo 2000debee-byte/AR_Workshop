@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Frame Knee Anatomy - VR Interactive</title>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.2.0/dist/aframe-extras.min.js"></script>
+    <style>
+        body { margin: 0; }
+        #info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            max-width: 300px;
+            font-family: Arial, sans-serif;
+            z-index: 1;
+            display: none;
+        }
+        #info-panel.visible { display: block; }
+        #info-panel h3 { margin-top: 0; color: #ffeb3b; }
+        #info-panel p { margin: 5px 0; font-size: 14px; }
+        #instruction { position: absolute; top: 20px; left: 20px; color: white; z-index: 1; font-family: Arial; background: rgba(0,0,0,0.7); padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div id="instruction">
+        <strong>Knee Anatomy VR</strong><br>
+        Use controllers to interact. Click on structures for info.<br>
+        Press 'SPACE' to toggle animation.
+    </div>
+    <div id="info-panel">
+        <h3 id="info-title">Structure Info</h3>
+        <p id="info-description"></p>
+    </div>
+
+    <a-scene vr-mode-ui="enabled: true" device-orientation-permission-ui="enabled: false">
+        <!-- Lighting -->
+        <a-light type="ambient" intensity="0.6"></a-light>
+        <a-light type="directional" position="10 20 10" intensity="0.8" castShadow="true"></a-light>
+        
+        <!-- Camera with hand controls -->
+        <a-entity id="rig" position="0 1.6 0">
+            <a-camera id="camera" look-controls wasd-controls="acceleration: 25"></a-camera>
+            
+            <!-- Left controller -->
+            <a-entity id="leftHand" 
+                hand-controls="hand: left" 
+                raycaster="objects: .clickable"
+                line="color: #118A90"></a-entity>
+            
+            <!-- Right controller -->
+            <a-entity id="rightHand" 
+                hand-controls="hand: right" 
+                raycaster="objects: .clickable"
+                line="color: #118A90"></a-entity>
+        </a-entity>
+
+        <!-- Ground reference -->
+        <a-plane id="ground" position="0 0 0" rotation="-90 0 0" width="10" height="10" color="#444" shadow="receive: true"></a-plane>
+
+        <!-- KNEE ANATOMY GROUP -->
+        <a-entity id="knee-model" position="0 1 -2" scale="1.5 1.5 1.5">
+            
+            <!-- BONES GROUP -->
+            <a-entity id="bones" class="anatomy-group">
+                <!-- Femur (Thighbone) - Yellow -->
+                <a-cylinder id="femur" class="clickable bone"
+                    position="0 0.8 0" radius="0.15" height="1.2" 
+                    color="#FFD700" opacity="0.9" shadow="cast: true; receive: true"
+                    geometry="segmentsWidth: 32" data-name="Femur" data-info="The thighbone - the longest bone in the knee joint"></a-cylinder>
+                
+                <!-- Tibia (Shinbone) - Light Yellow -->
+                <a-cylinder id="tibia" class="clickable bone"
+                    position="0 -0.3 0.1" radius="0.12" height="1.0" 
+                    color="#FFEB99" opacity="0.9" shadow="cast: true; receive: true"
+                    geometry="segmentsWidth: 32" data-name="Tibia" data-info="The shinbone - larger bone of lower leg"></a-cylinder>
+                
+                <!-- Fibula (Smaller shinbone) - Cream -->
+                <a-cylinder id="fibula" class="clickable bone"
+                    position="0.18 -0.3 0.05" radius="0.08" height="0.95" 
+                    color="#FFFACD" opacity="0.8" shadow="cast: true; receive: true"
+                    geometry="segmentsWidth: 24" data-name="Fibula" data-info="The smaller bone of lower leg, runs parallel to tibia"></a-cylinder>
+                
+                <!-- Patella (Kneecap) - Orange -->
+                <a-sphere id="patella" class="clickable bone"
+                    position="0 0.35 0.25" radius="0.15" 
+                    color="#FF8C00" opacity="0.95" shadow="cast: true; receive: true"
+                    geometry="segmentsWidth: 32; segmentsHeight: 32" data-name="Patella (Kneecap)" data-info="Protects the knee joint and increases leverage of thigh muscles"></a-sphere>
+            </a-entity>
+
+            <!-- LIGAMENTS GROUP - Red shades -->
+            <a-entity id="ligaments" class="anatomy-group">
+                <!-- ACL (Anterior Cruciate Ligament) - Red -->
+                <a-cylinder id="acl" class="clickable ligament"
+                    position="-0.05 0.1 0.15" rotation="20 0 0" radius="0.03" height="0.4"
+                    color="#FF6B6B" opacity="0.85" data-name="ACL (Anterior Cruciate Ligament)" 
+                    data-info="Prevents forward movement of tibia. Commonly injured in sports."></a-cylinder>
+                
+                <!-- PCL (Posterior Cruciate Ligament) - Dark Red -->
+                <a-cylinder id="pcl" class="clickable ligament"
+                    position="0.05 0.1 -0.15" rotation="-20 0 0" radius="0.03" height="0.4"
+                    color="#DC143C" opacity="0.85" data-name="PCL (Posterior Cruciate Ligament)"
+                    data-info="Prevents backward movement of tibia. Stronger than ACL."></a-cylinder>
+                
+                <!-- MCL (Medial Collateral Ligament) - Crimson -->
+                <a-cylinder id="mcl" class="clickable ligament"
+                    position="-0.22 0.2 0" rotation="0 0 20" radius="0.025" height="0.5"
+                    color="#C41E3A" opacity="0.85" data-name="MCL (Medial Collateral Ligament)"
+                    data-info="Provides stability on the inside of knee. Resists inward bending."></a-cylinder>
+                
+                <!-- LCL (Lateral Collateral Ligament) - Crimson -->
+                <a-cylinder id="lcl" class="clickable ligament"
+                    position="0.22 0.2 0" rotation="0 0 -20" radius="0.025" height="0.5"
+                    color="#B22234" opacity="0.85" data-name="LCL (Lateral Collateral Ligament)"
+                    data-info="Provides stability on the outside of knee. Resists outward bending."></a-cylinder>
+                
+                <!-- Patellar Tendon - Orange Red -->
+                <a-cylinder id="patellar-tendon" class="clickable ligament"
+                    position="0 -0.1 0.2" rotation="-10 0 0" radius="0.04" height="0.35"
+                    color="#FF4500" opacity="0.85" data-name="Patellar Tendon"
+                    data-info="Connects patella to tibia. Transmits force from quadriceps muscle."></a-cylinder>
+            </a-entity>
+
+            <!-- CARTILAGE (Menisci) - Blue shades -->
+            <a-entity id="cartilage" class="anatomy-group">
+                <!-- Medial Meniscus - Light Blue -->
+                <a-torus id="medial-meniscus" class="clickable cartilage"
+                    position="-0.12 0 0" radius="0.2" radius-tubular="0.04"
+                    color="#87CEEB" opacity="0.75" data-name="Medial Meniscus"
+                    data-info="Cartilage disk that cushions the knee on the inside."></a-torus>
+                
+                <!-- Lateral Meniscus - Sky Blue -->
+                <a-torus id="lateral-meniscus" class="clickable cartilage"
+                    position="0.12 0 0" radius="0.2" radius-tubular="0.04"
+                    color="#87CEEB" opacity="0.75" data-name="Lateral Meniscus"
+                    data-info="Cartilage disk that cushions the knee on the outside."></a-torus>
+                
+                <!-- Articular Cartilage (on femur) - Cyan -->
+                <a-sphere id="femoral-cartilage" class="clickable cartilage"
+                    position="0 0.8 0" radius="0.17" 
+                    color="#00BFFF" opacity="0.4" data-name="Femoral Articular Cartilage"
+                    data-info="Smooth cartilage covering the bottom of femur for frictionless movement."></a-sphere>
+            </a-entity>
+
+            <!-- MUSCLES - Green shades -->
+            <a-entity id="muscles" class="anatomy-group">
+                <!-- Quadriceps (front) - Light Green -->
+                <a-box id="quadriceps" class="clickable muscle"
+                    position="0 0.6 0.4" width="0.35" height="0.6" depth="0.2"
+                    color="#90EE90" opacity="0.7" data-name="Quadriceps Femoris"
+                    data-info="Large muscle group on front of thigh. Extends the knee."></a-box>
+                
+                <!-- Hamstring (back) - Dark Green -->
+                <a-box id="hamstring" class="clickable muscle"
+                    position="0 0.6 -0.4" width="0.35" height="0.6" depth="0.2"
+                    color="#228B22" opacity="0.7" data-name="Hamstring Muscles"
+                    data-info="Muscle group on back of thigh. Flexes the knee."></a-box>
+                
+                <!-- Calf (back) - Sea Green -->
+                <a-cylinder id="calf" class="clickable muscle"
+                    position="0 -0.5 -0.1" radius="0.1" height="0.6"
+                    color="#2E8B57" opacity="0.7" data-name="Calf Muscles (Gastrocnemius)"
+                    data-info="Muscle group in lower leg. Assists in knee flexion."></a-cylinder>
+            </a-entity>
+
+            <!-- LABELS -->
+            <a-entity id="labels" class="labels-group">
+                <a-text value="FEMUR" position="0.4 0.8 0" font-size="0.15" color="black"></a-text>
+                <a-text value="PATELLA" position="0.4 0.35 0.25" font-size="0.12" color="black"></a-text>
+                <a-text value="TIBIA" position="0.4 -0.3 0.1" font-size="0.12" color="black"></a-text>
+                <a-text value="ACL" position="0.2 0.25 0.2" font-size="0.1" color="white"></a-text>
+                <a-text value="MCL" position="-0.4 0.2 0" font-size="0.1" color="white"></a-text>
+            </a-entity>
+        </a-entity>
+
+        <!-- Reference sphere to show scale -->
+        <a-sphere position="0 1.2 -4" radius="0.2" color="#888" opacity="0.3"></a-sphere>
+    </a-scene>
+
+    <script>
+        // Animation state
+        let isAnimating = false;
+        const animationSpeed = 2;
+
+        // Structure information database
+        const structureInfo = {
+            'femur': ['Femur', 'The thighbone - the longest and strongest bone in the body. Part of the knee joint.'],
+            'tibia': ['Tibia', 'The shinbone - the larger of the two bones in the lower leg. Bears most weight.'],
+            'fibula': ['Fibula', 'The smaller bone of the lower leg, runs parallel to tibia for muscle attachment.'],
+            'patella': ['Patella (Kneecap)', 'Protects the knee joint and increases leverage of the quadriceps muscle.'],
+            'acl': ['ACL (Anterior Cruciate Ligament)', 'Prevents forward movement of the tibia. Commonly injured in sports.'],
+            'pcl': ['PCL (Posterior Cruciate Ligament)', 'Prevents backward movement of the tibia. Stronger than ACL.'],
+            'mcl': ['MCL (Medial Collateral Ligament)', 'Provides stability on the inside of the knee. Resists inward bending.'],
+            'lcl': ['LCL (Lateral Collateral Ligament)', 'Provides stability on the outside of the knee. Resists outward bending.'],
+            'patellar-tendon': ['Patellar Tendon', 'Connects the patella to the tibia. Transmits force from quadriceps muscle.'],
+            'medial-meniscus': ['Medial Meniscus', 'Cartilage disk on the inside of the knee. Acts as a shock absorber.'],
+            'lateral-meniscus': ['Lateral Meniscus', 'Cartilage disk on the outside of the knee. Acts as a shock absorber.'],
+            'femoral-cartilage': ['Femoral Articular Cartilage', 'Smooth cartilage on the femur for frictionless movement.'],
+            'quadriceps': ['Quadriceps Femoris', 'Large muscle group on front of thigh. Extends the knee.'],
+            'hamstring': ['Hamstring Muscles', 'Muscle group on back of thigh. Flexes and extends the knee.'],
+            'calf': ['Calf Muscles', 'Muscle group in lower leg. Assists in knee flexion.']
+        };
+
+        // Click handlers for interactive info display
+        document.querySelectorAll('.clickable').forEach(element => {
+            element.addEventListener('click', function(e) {
+                const id = this.id;
+                const info = structureInfo[id];
+                if (info) {
+                    document.getElementById('info-title').textContent = info[0];
+                    document.getElementById('info-description').textContent = info[1];
+                    document.getElementById('info-panel').classList.add('visible');
+                    
+                    // Highlight the clicked element
+                    document.querySelectorAll('.clickable').forEach(el => {
+                        el.setAttribute('opacity', el.getAttribute('opacity') * 0.7);
+                    });
+                    this.setAttribute('opacity', 1);
+                    
+                    setTimeout(() => {
+                        document.querySelectorAll('.clickable').forEach(el => {
+                            el.setAttribute('opacity', el.getAttribute('opacity') / 0.7);
+                        });
+                    }, 3000);
+                }
+            });
+        });
+
+        // Raycaster click on mobile/VR
+        document.addEventListener('click', function(e) {
+            const camera = document.querySelector('a-camera');
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            
+            raycaster.setFromCamera(mouse, camera.getObject3D('camera'));
+            const clickables = document.querySelectorAll('.clickable');
+            const meshes = Array.from(clickables).map(el => el.getObject3D('mesh')).filter(m => m);
+            const intersects = raycaster.intersectObjects(meshes, true);
+            
+            if (intersects.length > 0) {
+                const clickedMesh = intersects[0].object;
+                let clickedElement = null;
+                document.querySelectorAll('.clickable').forEach(el => {
+                    if (el.getObject3D('mesh') === clickedMesh) {
+                        clickedElement = el;
+                    }
+                });
+                
+                if (clickedElement) {
+                    clickedElement.click();
+                }
+            }
+        });
+
+        // Animation toggle with SPACE key
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space') {
+                isAnimating = !isAnimating;
+                console.log(isAnimating ? 'Animation started' : 'Animation stopped');
+            }
+        });
+
+        // Animation loop for knee bending
+        function animateKnee() {
+            if (isAnimating) {
+                const time = Date.now() * 0.001;
+                const rotation = Math.sin(time * animationSpeed) * 30;
+                
+                // Rotate tibia and fibula around knee joint
+                const tibia = document.getElementById('tibia');
+                const fibula = document.getElementById('fibula');
+                const patella = document.getElementById('patella');
+                
+                if (tibia) tibia.setAttribute('rotation', `${rotation} 0 0`);
+                if (fibula) fibula.setAttribute('rotation', `${rotation} 0 0`);
+                if (patella) patella.setAttribute('rotation', `${rotation} 0 0`);
+            }
+            requestAnimationFrame(animateKnee);
+        }
+        animateKnee();
+
+        // Close info panel on click outside
+        document.addEventListener('click', function(e) {
+            const panel = document.getElementById('info-panel');
+            if (e.target.id !== 'info-panel' && !e.target.closest('#info-panel') && !e.target.classList.contains('clickable')) {
+                panel.classList.remove('visible');
+            }
+        });
+
+        console.log('A-Frame Knee Anatomy VR loaded. Press SPACE to toggle animation.');
+    </script>
+</body>
+</html>
